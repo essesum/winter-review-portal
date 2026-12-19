@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src https://winter-check-7194.netlify.app; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Закрытый просмотр</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111615;color:#fafaf4;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:grid;place-items:center;min-height:100dvh}main{width:min(440px,90vw);padding:36px 32px;border:1px solid #39423f;background:#19201e;border-radius:22px}span{font-size:12px;letter-spacing:2px;color:#99e6ca;font-weight:650}h1{font-size:30px;letter-spacing:-1px;margin:12px 0 24px}input,button{display:block;width:100%;padding:14px 16px;border:1px solid #4d5852;outline-color:#99e6ca;color:inherit;background:#101513;border-radius:10px;font:inherit;margin:7px 0 18px}button{cursor:pointer;background:#a6f1cd;border:0;color:#101613;font-weight:600;margin-bottom:0}button:disabled{opacity:.5}footer{color:#ffcca0;font-size:14px}footer:not(:empty){margin-top:16px}label{color:#c4cfc8}
+</style></head><body><main><span>●　ДЛЯ КОМАНДЫ</span><h1>Закрытый просмотр</h1>
+<form><label>Пароль<input required type="password" maxlength="160" autocomplete="current-password" autofocus></label><button>Открыть материалы　→</button><footer role="status"></footer></form></main>
+<script>
+(()=>{const form=document.querySelector('form'),submit=form.querySelector('button'),input=form.querySelector('input'),status=form.querySelector('footer')
+form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;status.textContent='Подключаюсь…'
+const auth=input.value.trim(),base='https://winter-check-7194.netlify.app/.netlify/functions/review'
+async function load(path,args){const reply=await fetch(base+'?q='+encodeURIComponent(path),{method:args?'POST':'GET',headers:{Authorization:'Bearer '+auth,...(args?{'Content-Type':'application/json'}:{})},body:args?JSON.stringify(args):undefined,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});if(!reply.ok)throw Error(String(reply.status));return reply}
+try{const boot=await (await load('open')).json();input.value='';document.head.querySelector('style').textContent=boot.css;document.body.innerHTML=boot.html;window.startReview=load;const s=document.createElement('script');s.textContent=boot.js;document.body.appendChild(s);delete window.startReview;s.remove()}
+catch(err){status.textContent=err.message==='401'?'Проверь пароль и попробуй ещё раз.':'Сервис недоступен. Попробуй ещё раз.';submit.disabled=false}}
+})()
+</script></body></html>
