@@ -15,6 +15,32 @@ async function load(path,args){const reply=await fetch(base+'?q='+encodeURICompo
 try{const boot=await (await load('open')).json();input.value='';
 // Normalize the legacy reviewer label in older authenticated UI bundles.
 for(const field of ['html','js'])boot[field]=boot[field].replace(/(Ц[а-я]{6}н)я(?=\s*<|')/gu,'$1ая')
+// Compatibility for the last hosted client. Skip other builds, including the next server release.
+const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('')
+if(await digest(boot.js)==='5f52c90c368ce3335905b413cfb40cbce2281b1e41c34268cf325d46934734ec'){
+ const routes=`function takeHash(r){
+ if(r.current)return '#'+r.id
+ return '#'+r.id+'-'+(r.rawFile?r.model:'v'+r.version)
+}
+function listHash(){
+ const f=$('filter').value
+ return f==='current'?'#videos':'#'+f
+}
+`
+ const updated=boot.js
+  .replace('function openLink(){',routes+'function openLink(){')
+  .replace(/^ const i=state\.rows\.findIndex\(r=>r\.id===location\.hash.*$/m,` const [id,tag]=hash.slice(1).split('-')
+ const i=state.rows.findIndex(r=>takeHash(r)===hash||(r.id===id&&r.model===tag))`)
+  .replace(' let now=++playing;',` history.replaceState(null,'',takeHash(r))
+ let now=++playing;`)
+  .replace(/player\.onclose=\(\)=>\{(.*)\}$/m,`player.onclose=()=>{
+ if(player.open)return
+ $1
+ if(location.hash===takeHash(state.rows[playerIndex]))history.replaceState(null,'',listHash())
+}`)
+  .replace('hidden){const r=state.rows[playerIndex];', "hidden){const r=state.rows[playerIndex];filter='all';")
+ if(await digest(updated)==='6d3e72c0412285d9da282589400aea88536970b3e887dc29fded2559d614c0c6')boot.js=updated
+}
 document.head.querySelector('style').textContent=boot.css;document.body.innerHTML=boot.html;window.startReview=load;const s=document.createElement('script');s.textContent=boot.js;document.body.appendChild(s);delete window.startReview;s.remove()}
 catch(err){status.textContent=err.message==='401'?'Проверь пароль и попробуй ещё раз.':'Сервис недоступен. Попробуй ещё раз.';submit.disabled=false}}
 })()
