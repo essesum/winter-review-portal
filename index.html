@@ -14,7 +14,7 @@ const auth=input.value.trim(),base='https://winter-check-7194.netlify.app/.netli
 async function load(path,args){const reply=await fetch(base+'?q='+encodeURIComponent(path),{method:args?'POST':'GET',headers:{Authorization:'Bearer '+auth,...(args?{'Content-Type':'application/json'}:{})},body:args?JSON.stringify(args):undefined,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});if(!reply.ok)throw Error(String(reply.status));return reply}
 try{const boot=await (await load('open')).json();input.value='';
 // Normalize the legacy reviewer label in older authenticated UI bundles.
-for(const field of ['html','js'])boot[field]=boot[field].replace(/(Ц[а-я]{5}н)я(?=[<'])/gu,'$1ая')
+for(const field of ['html','js'])boot[field]=boot[field].replace(/(Ц[а-я]{6}н)я(?=[<'])/gu,'$1ая')
 document.head.querySelector('style').textContent=boot.css;document.body.innerHTML=boot.html;window.startReview=load;const s=document.createElement('script');s.textContent=boot.js;document.body.appendChild(s);delete window.startReview;s.remove()}
 catch(err){status.textContent=err.message==='401'?'Проверь пароль и попробуй ещё раз.':'Сервис недоступен. Попробуй ещё раз.';submit.disabled=false}}
 })()
